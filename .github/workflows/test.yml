@@ -1,21 +1,11 @@
 name: Test
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
-  merge_group:
-    branches:
-      - main
-
+on: push
 permissions:
   contents: read
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     container:
       image: node
     steps:
@@ -28,7 +18,7 @@ jobs:
       - run: npm run lint
 
   docs:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     container:
       image: node
     steps:
@@ -41,7 +31,7 @@ jobs:
       - run: npm run docs
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     container:
       image: node
       options: --network-alias main
@@ -63,7 +53,9 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - run: npm ci
       - name: install puppeteer dependencies
-        run: apt-get update && apt-get install -y libgtk2.0-0 libgtk-3-0 libnotify-dev libgconf-2-4 libnss3 libxss1 libasound2 libxtst6 xauth xvfb libgbm-dev
+        run: apt-get update && apt-get install -y libgtk2.0-0 libgtk-3-0 
+          libnotify-dev libgconf-2-4 libnss3 libxss1 libasound2 libxtst6 xauth 
+          xvfb libgbm-dev
       - run: ./node_modules/.bin/jest --ci
         env:
           REDIS_HOST: redis
@@ -72,7 +64,7 @@ jobs:
   complete:
     permissions:
       contents: none
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [lint, docs, test]
     steps:
       - run: echo "Done!"
